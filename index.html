@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Melting Hearts — Free 7-Day Reconnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Montserrat:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#8B1E2D; --rose:#E85D75; --blush:#F7B6C2; --cream:#FFF3E6;
+    --gold:#D4AF37; --ink:#2a1d1f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Montserrat',sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,h4{font-family:'Playfair Display',serif}
+  .script{font-family:'Great Vibes',cursive;color:var(--rose)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+  /* ---------- ANIMATED BACKGROUND BLOBS ---------- */
+  .bg-deco{position:fixed;inset:0;z-index:-2;overflow:hidden}
+  .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;animation:float 14s ease-in-out infinite}
+  .blob.b1{width:420px;height:420px;background:var(--blush);top:-120px;left:-100px}
+  .blob.b2{width:380px;height:380px;background:#f3c9a8;bottom:-120px;right:-80px;animation-delay:-4s}
+  .blob.b3{width:300px;height:300px;background:var(--rose);top:40%;right:10%;opacity:.25;animation-delay:-8s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-40px) scale(1.08)}}
+
+  /* floating hearts */
+  .hearts span{position:fixed;bottom:-40px;color:var(--rose);opacity:.35;animation:rise linear infinite;z-index:-1}
+  @keyframes rise{to{transform:translateY(-115vh) rotate(360deg);opacity:0}}
+
+  /* ---------- NAV ---------- */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(255,243,230,.78);border-bottom:1px solid rgba(212,175,55,.35)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+  .logo{font-family:'Playfair Display',serif;font-weight:900;color:var(--red);font-size:22px}
+  .logo .script{font-size:26px}
+  .nav-links{display:flex;align-items:center;gap:24px}
+  .nav-link{color:var(--red);text-decoration:none;font-weight:600;font-size:14px;transition:.2s}
+  .nav-link:hover{color:var(--rose)}
+  .nav-cta{background:var(--red);color:#fff;text-decoration:none;padding:10px 20px;border-radius:30px;font-weight:600;font-size:14px;transition:.2s}
+  .nav-cta:hover{background:var(--rose);transform:translateY(-2px)}
+  /* hamburger (hidden on desktop) */
+  .hamburger{display:none;background:none;border:none;cursor:pointer;width:44px;height:44px;padding:0}
+  .hamburger span{display:block;width:26px;height:2.6px;background:var(--red);margin:6px auto;border-radius:3px;transition:.3s}
+  .hamburger.active span:nth-child(1){transform:translateY(8.6px) rotate(45deg)}
+  .hamburger.active span:nth-child(2){opacity:0}
+  .hamburger.active span:nth-child(3){transform:translateY(-8.6px) rotate(-45deg)}
+
+  /* ===== MOBILE NAV DRAWER (desktop untouched) ===== */
+  @media(max-width:768px){
+    .hamburger{display:block}
+    .nav-links{position:fixed;top:60px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;
+      background:rgba(255,243,230,.98);backdrop-filter:blur(14px);padding:6px 0 14px;
+      box-shadow:0 18px 34px rgba(139,30,45,.16);border-bottom:1px solid rgba(212,175,55,.4);
+      transform:translateY(-160%);transition:transform .38s cubic-bezier(.2,.7,.2,1)}
+    .nav-links.open{transform:translateY(0)}
+    .nav-link{display:block;padding:16px 26px;font-size:17px;border-bottom:1px solid rgba(212,175,55,.16)}
+    .nav-cta{margin:14px 26px 4px;text-align:center;padding:15px;font-size:16px}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{padding:70px 0 90px;position:relative}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--blush);color:var(--red);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 16px;border-radius:30px;font-weight:700;box-shadow:0 6px 18px rgba(139,30,45,.08)}
+  .hero h1{font-size:52px;font-weight:900;color:var(--red);line-height:1.08;margin:22px 0 16px}
+  .hero h1 .script{font-size:60px;display:inline-block;line-height:.9}
+  .hero p.lead{font-size:18px;color:#6a5450;max-width:520px;margin-bottom:26px}
+  .meta-row{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:30px;font-size:14px;color:#6a5450;font-weight:600}
+  .meta-row div{display:flex;align-items:center;gap:7px}
+  .check{color:var(--gold);font-weight:900}
+
+  /* 3D illustration card */
+  .scene{perspective:1100px}
+  .art-card{position:relative;border-radius:28px;padding:30px;background:linear-gradient(150deg,#fff 0%,#ffe9ef 100%);
+    box-shadow:0 30px 70px rgba(139,30,45,.25),inset 0 0 0 1px rgba(255,255,255,.6);
+    transform-style:preserve-3d;transition:transform .15s ease-out}
+  .art-card .tag{position:absolute;top:-16px;right:24px;background:var(--gold);color:#3a2a05;font-weight:700;font-size:13px;padding:8px 16px;border-radius:30px;transform:translateZ(60px);box-shadow:0 10px 22px rgba(212,175,55,.4)}
+  .float-badge{position:absolute;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 16px 34px rgba(139,30,45,.18);font-size:13px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:8px}
+  .fb1{bottom:24px;left:-26px;transform:translateZ(80px)}
+  .fb2{top:30px;left:-30px;transform:translateZ(110px)}
+  .art-svg{width:100%;display:block;transform:translateZ(30px)}
+  /* coach photo */
+  .photo-frame{position:relative;border-radius:20px;overflow:hidden;transform:translateZ(30px);box-shadow:0 16px 40px rgba(139,30,45,.22);border:4px solid #fff;aspect-ratio:7/8;background:linear-gradient(160deg,var(--blush),#ffe1e8)}
+  .coach-photo{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--red);padding:20px}
+  .photo-ph .photo-ic{font-size:46px;margin-bottom:10px}
+  .photo-ph p{font-family:'Playfair Display';font-weight:700;font-size:18px}
+  .photo-ph span{font-size:13px;color:#8a6a70;margin-top:6px}
+
+  /* ---------- FORM ---------- */
+  .form-card{background:#fff;border-radius:22px;box-shadow:0 20px 50px rgba(139,30,45,.18);padding:30px 26px;border-top:5px solid var(--gold);max-width:440px}
+  .form-card h3{color:var(--red);font-size:22px;margin-bottom:4px}
+  .form-card .sm{font-size:13px;color:#9a8580;margin-bottom:18px}
+  input{width:100%;padding:14px 16px;border:1.5px solid #ecd3d8;border-radius:12px;font-size:15px;font-family:inherit;margin-bottom:12px;background:#fffdfb}
+  input:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 4px rgba(232,93,117,.12)}
+  .btn{width:100%;border:none;padding:16px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;
+    font-family:'Playfair Display',serif;letter-spacing:.3px;color:#fff;
+    background:linear-gradient(135deg,var(--red),var(--rose));box-shadow:0 12px 26px rgba(139,30,45,.3);transition:.2s}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(139,30,45,.4)}
+  .btn.wa{background:linear-gradient(135deg,#1faa59,#25D366);box-shadow:0 12px 26px rgba(37,211,102,.3);margin-top:10px;font-family:'Montserrat';font-size:15px}
+  .or{text-align:center;font-size:12px;color:#b3a09b;margin:14px 0 4px;letter-spacing:1px}
+  .trust{font-size:12px;color:#a8938e;margin-top:14px;text-align:center}
+
+  /* ---------- GENERIC SECTION ---------- */
+  section.block{padding:70px 0;position:relative}
+  .eyebrow{text-align:center;color:var(--rose);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px;margin-bottom:8px}
+  h2.title{font-size:36px;color:var(--red);text-align:center;margin-bottom:14px}
+  .center-sub{text-align:center;color:#6a5450;max-width:600px;margin:0 auto 44px;font-size:17px}
+
+  /* pain cards */
+  .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .pain-c{background:#fff;border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(139,30,45,.07);border-left:4px solid var(--rose);transition:.25s}
+  .pain-c:hover{transform:translateY(-6px);box-shadow:0 20px 44px rgba(139,30,45,.14)}
+  .pain-c .ic{font-size:26px;margin-bottom:10px}
+  .pain-c h4{color:var(--red);font-size:18px;margin-bottom:6px}
+  .pain-c p{font-size:14px;color:#6a5450}
+
+  /* inside grid (3D tilt cards) */
+  .inside{background:linear-gradient(160deg,#fff7f0,#ffe9ef)}
+  .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .feat{background:#fff;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 14px 34px rgba(139,30,45,.1);transform-style:preserve-3d;transition:transform .15s ease-out}
+  .feat .ring{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+    background:radial-gradient(circle at 30% 30%,var(--blush),var(--rose));box-shadow:0 10px 22px rgba(232,93,117,.35);transform:translateZ(40px)}
+  .feat .ring svg{width:30px;height:30px}
+  .feat h4{color:var(--red);font-size:17px;margin-bottom:6px;transform:translateZ(20px)}
+  .feat p{font-size:13.5px;color:#6a5450;transform:translateZ(10px)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;counter-reset:s}
+  .step{position:relative;background:#fff;border-radius:18px;padding:34px 24px 26px;box-shadow:0 10px 30px rgba(139,30,45,.08)}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-22px;left:24px;width:46px;height:46px;border-radius:50%;
+    background:linear-gradient(135deg,var(--red),var(--rose));color:#fff;font-family:'Playfair Display';font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:0 10px 22px rgba(139,30,45,.3)}
+  .step h4{color:var(--red);margin:10px 0 6px;font-size:18px}
+  .step p{font-size:14px;color:#6a5450}
+
+  /* social proof */
+  .proof{background:var(--red);color:#fff;text-align:center;border-radius:30px;margin:0 22px;padding:54px 24px;position:relative;overflow:hidden}
+  .proof .script{color:var(--blush);font-size:34px}
+  .proof blockquote{font-family:'Playfair Display';font-size:26px;max-width:640px;margin:14px auto;font-style:italic;line-height:1.4}
+  .stats{display:flex;justify-content:center;gap:50px;flex-wrap:wrap;margin-top:34px}
+  .stat .n{font-family:'Playfair Display';font-weight:900;font-size:40px;color:var(--gold)}
+  .stat .l{font-size:13px;letter-spacing:1px;opacity:.85;text-transform:uppercase}
+
+  /* final */
+  .final{text-align:center}
+  .final .form-card{margin:30px auto 0}
+
+  footer{background:var(--ink);color:#d8c3bf;text-align:center;padding:34px 22px;margin-top:60px}
+  footer .script{color:var(--gold);font-size:30px}
+  footer p{font-size:13px;margin-top:6px;opacity:.8}
+
+  /* testimonials carousel (3-up) */
+  .tcarousel{position:relative;margin:30px auto 0;overflow:hidden}
+  .ttrack{display:flex;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .tslide{flex:0 0 33.3333%;padding:10px;box-sizing:border-box}
+  .tcard{background:#fff;border-radius:22px;padding:0 0 24px;box-shadow:0 14px 38px rgba(139,30,45,.12);border-top:4px solid var(--gold);overflow:hidden;height:100%;display:flex;flex-direction:column}
+  .tcard .photo{height:170px;background:linear-gradient(150deg,var(--blush),#ffe1e8);display:flex;align-items:center;justify-content:center;color:var(--red);position:relative}
+  .tcard .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .tcard .photo .ph{font-size:40px;opacity:.7}
+  .tcard .inner{padding:18px 22px 0;text-align:center;display:flex;flex-direction:column;flex:1}
+  .tcard .stars{color:var(--gold);font-size:15px;letter-spacing:2px;margin-bottom:10px}
+  .tcard blockquote{font-family:'Playfair Display',serif;font-style:italic;font-size:15.5px;color:var(--ink);line-height:1.5;margin-bottom:16px;flex:1}
+  .tcard .who{display:flex;align-items:center;justify-content:center;gap:10px}
+  .tcard .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--red));color:#fff;display:grid;place-items:center;font-family:'Playfair Display';font-weight:900;font-size:16px;flex:none}
+  .tcard .nm{text-align:left}.tcard .nm b{color:var(--red);font-size:14px;display:block}.tcard .nm span{font-size:12px;color:#9a8580}
+  .tnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:24px}
+  .tarrow{width:42px;height:42px;border-radius:50%;border:none;background:#fff;box-shadow:0 8px 20px rgba(139,30,45,.15);color:var(--red);font-size:18px;cursor:pointer;transition:.2s}
+  .tarrow:hover{background:var(--red);color:#fff;transform:translateY(-2px)}
+  .tdots{display:flex;gap:8px}
+  .tdot{width:9px;height:9px;border-radius:50%;background:#e7cdd2;border:none;cursor:pointer;transition:.2s}
+  .tdot.on{background:var(--red);transform:scale(1.3)}
+  @media(max-width:880px){.tslide{flex:0 0 50%}}
+  @media(max-width:560px){.tslide{flex:0 0 100%}}
+
+  /* latest blog strip */
+  .blogstrip{background:linear-gradient(160deg,#fff7f0,#ffe9ef)}
+  .bhead{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+  .bhead h2{font-size:30px;color:var(--red)}
+  .bhead a{color:var(--rose);font-weight:700;text-decoration:none;font-size:15px}
+  .bhead a:hover{color:var(--red)}
+  .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .bpost{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(139,30,45,.1);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:.25s}
+  .bpost:hover{transform:translateY(-6px);box-shadow:0 22px 46px rgba(139,30,45,.18)}
+  .bpost .img{height:140px;background:linear-gradient(150deg,var(--blush),#ffe1e8);display:flex;align-items:center;justify-content:center;font-size:36px;opacity:.9}
+  .bpost .body{padding:18px 20px 20px}
+  .bpost .cat{display:inline-block;background:var(--cream);color:var(--red);font-size:11px;font-weight:700;padding:4px 10px;border-radius:16px;margin-bottom:8px;letter-spacing:.5px}
+  .bpost h3{font-size:17px;color:var(--red);line-height:1.25;margin-bottom:6px}
+  .bpost .meta{font-size:12px;color:#a8938e}
+  @media(max-width:880px){.bgrid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.bgrid{grid-template-columns:1fr}}
+
+  /* ===== MOBILE STICKY ACTION BAR (mobile only) ===== */
+  .mobilebar{display:none}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 8px 20px rgba(139,30,45,.32)}50%{box-shadow:0 8px 30px rgba(232,93,117,.6)}}
+  @media(max-width:768px){
+    body{padding-bottom:78px}
+    .mobilebar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px;
+      background:rgba(255,243,230,.97);backdrop-filter:blur(14px);border-top:1px solid rgba(212,175,55,.4);
+      box-shadow:0 -8px 26px rgba(139,30,45,.16);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+    .mobilebar.hide{transform:translateY(130%)}
+    .mobilebar a{flex:1;text-align:center;text-decoration:none;font-weight:700;padding:15px 8px;border-radius:14px;font-size:15px;font-family:'Playfair Display',serif}
+    .mobilebar .mb-primary{background:linear-gradient(135deg,var(--red),var(--rose));color:#fff;animation:pulseGlow 2.4s ease-in-out infinite}
+    .mobilebar .mb-wa{background:linear-gradient(135deg,#1faa59,#25D366);color:#fff;font-family:'Montserrat',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px}
+    .mobilebar a:active{transform:scale(.96)}
+  }
+
+  /* ===== MOBILE POLISH (desktop untouched) ===== */
+  @media(max-width:560px){
+    .hero{padding:34px 0 50px}
+    .hero .pill{animation:pulseGlow 2.8s ease-in-out infinite}
+    .hero h1{font-size:34px}
+    .form-card .btn{padding:17px;font-size:17px}
+    .pain-c,.feat,.step,.bpost{-webkit-tap-highlight-color:transparent}
+    .pain-c:active,.feat:active,.bpost:active{transform:scale(.98)}
+    h2.title{font-size:27px}
+    .proof{margin:0 14px;padding:42px 18px}
+    .tcard .photo{height:200px}
+  }
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(30px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:880px){
+    .hero .wrap{grid-template-columns:1fr;gap:28px}
+    .hero .scene{order:-1;margin-top:22px}   /* coach photo first when stacked, clear of nav */
+    .hero h1{font-size:40px}.hero h1 .script{font-size:46px}
+    .pain-grid,.feat-grid,.steps{grid-template-columns:1fr 1fr}
+    .form-card{max-width:none}
+  }
+  @media(max-width:560px){
+    .pain-grid,.feat-grid,.steps{grid-template-columns:1fr}
+    .hero{padding-top:24px}
+    .hero h1{font-size:33px;margin-top:14px}.stats{gap:28px}
+    .fb1,.fb2{display:none}
+    /* compact photo on mobile (kept rectangular) */
+    .hero .art-card{max-width:320px;margin:26px auto 0;padding:18px;overflow:visible}
+    .hero .art-card .tag{font-size:11px;padding:6px 12px;top:-13px}
+    .hero .photo-frame{max-width:280px;margin:0 auto}
+    .hero .art-card p.cap,.hero .art-card>p{font-size:23px;margin-top:12px}
+  }
+</style>
+</head>
+<body id="top">
+
+<div class="bg-deco"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="hearts" id="hearts"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">Melting <span class="script">Hearts</span></div>
+    <div class="nav-links" id="navlinks">
+      <a href="#top" class="nav-link">Home</a>
+      <a href="Blog.html" class="nav-link">Blog</a>
+      <a href="#signup" class="nav-cta">Get Free Plan</a>
+    </div>
+    <button class="hamburger" id="hamb" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill">♥ Free 7-Day Plan · For Indian Couples</span>
+      <h1>Feel Like Roommates,<br>Not <span class="script">Lovers?</span></h1>
+      <p class="lead">Get the free <strong>7-Day Reconnect</strong> — one simple 10-minute ritual a day to feel close, wanted, and like <em>“us”</em> again. No therapy. No blame. No dredging up the past.</p>
+      <div class="meta-row">
+        <div><span class="check">✓</span> 10 mins a day</div>
+        <div><span class="check">✓</span> 100% free</div>
+        <div><span class="check">✓</span> Delivered on WhatsApp</div>
+      </div>
+
+      <div class="form-card" id="signup">
+        <h3>Send Me the Free 7-Day Reconnect</h3>
+        <p class="sm">Plus the “What’s Really Going On In Your Relationship?” quiz.</p>
+        <form onsubmit="event.preventDefault();this.style.display='none';document.getElementById('thanks').style.display='block';">
+          <input type="text" placeholder="First name" required>
+          <input type="email" placeholder="Your best email" required>
+          <input type="tel" placeholder="WhatsApp number (+91)" required>
+          <button class="btn" type="submit">Send Me the Free Plan →</button>
+          <div class="or">— OR —</div>
+          <a class="btn wa" href="https://wa.me/919867245041?text=Hi%2C%20I%27d%20like%20the%20free%207-Day%20Reconnect%20guide.%20Please%20send%20it%20on%20WhatsApp." target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Get it instantly on WhatsApp</a>
+        </form>
+        <div id="thanks" style="display:none;text-align:center;padding:10px 0">
+          <div style="font-size:40px">💌</div>
+          <p style="color:var(--red);font-family:'Playfair Display';font-size:19px">Check your inbox &amp; WhatsApp — Day 1 is on its way!</p>
+        </div>
+        <p class="trust">🔒 Your details are safe. No spam, unsubscribe anytime.</p>
+      </div>
+    </div>
+
+    <!-- 3D photo card (coach photo) -->
+    <div class="scene">
+      <div class="art-card" id="tilt">
+        <span class="tag">♥ Reconnect in 7 days</span>
+        <div class="float-badge fb1">🔥 10-min daily rituals</div>
+        <div class="float-badge fb2">💬 Works even if they’re “not into it”</div>
+        <!-- PHOTO PLACEHOLDER: replace src with the coach's photo (recommended ~700x800px, portrait) -->
+        <div class="photo-frame">
+          <img class="coach-photo" src="coach-photo.jpg" alt="Your relationship coach"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="photo-ph">
+            <div class="photo-ic">📷</div>
+            <p>Add the coach's photo here</p>
+            <span>Save it as <b>coach-photo.jpg</b> in this folder</span>
+          </div>
+        </div>
+        <p style="text-align:center;font-family:'Great Vibes';color:var(--rose);font-size:26px;margin-top:14px">Stronger Connection.<br>Deeper Love.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow reveal">Does this sound like you?</p>
+    <h2 class="title reveal">When love feels like a to-do list</h2>
+    <p class="center-sub reveal">You still care deeply. You’ve just slipped into autopilot — and you miss <em>feeling</em> it.</p>
+    <div class="pain-grid">
+      <div class="pain-c reveal"><div class="ic">🛋️</div><h4>Roommate mode</h4><p>Schedules, chores, kids, screens — polite, but distant.</p></div>
+      <div class="pain-c reveal"><div class="ic">💤</div><h4>The spark faded</h4><p>“Date night” doesn’t bring it back, and you’re both tired.</p></div>
+      <div class="pain-c reveal"><div class="ic">🔁</div><h4>Same old fights</h4><p>The arguments go in circles and never really resolve.</p></div>
+      <div class="pain-c reveal"><div class="ic">🤐</div><h4>You don’t want therapy</h4><p>You just want to feel connected again — simply.</p></div>
+      <div class="pain-c reveal"><div class="ic">📵</div><h4>Lonely together</h4><p>Sitting side by side, scrolling, miles apart.</p></div>
+      <div class="pain-c reveal"><div class="ic">⏳</div><h4>No time</h4><p>Between work and family, where does “us” even fit?</p></div>
+    </div>
+    <p class="center-sub reveal" style="margin-top:38px;font-size:18px;color:var(--red);font-weight:600">You don’t need a dramatic overhaul. You need <strong>10 honest minutes a day</strong>, done the right way.</p>
+  </div>
+</section>
+
+<!-- INSIDE (3D tilt feature cards) -->
+<section class="block inside">
+  <div class="wrap">
+    <p class="eyebrow reveal">What’s inside — free</p>
+    <h2 class="title reveal">Your 7-Day Reconnect Kit</h2>
+    <p class="center-sub reveal">Everything you need to start tonight. Yours free, on email + WhatsApp.</p>
+    <div class="feat-grid">
+      <div class="feat tilt reveal"><div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-7-4.6-9.3-9A5 5 0 0112 5a5 5 0 019.3 7C19 16.4 12 21 12 21z"/></svg></div><h4>7 Daily Rituals</h4><p>One 10-minute connection ritual a day — no awkward scripts.</p></div>
+      <div class="feat tilt reveal"><div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><h4>The Quiz</h4><p>Find out exactly why you’ve drifted — and what to fix first.</p></div>
+      <div class="feat tilt reveal"><div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg></div><h4>Conversation Cards</h4><p>Prompts that spark real closeness, not small talk.</p></div>
+      <div class="feat tilt reveal"><div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1v-7h3zM3 19a2 2 0 002 2h1v-7H3z"/></svg></div><h4>Bonus Audio</h4><p>“The 3 words that disarm any argument” — instant calm.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow reveal">Dead simple</p>
+    <h2 class="title reveal">How it works</h2>
+    <div class="steps" style="margin-top:46px">
+      <div class="step reveal"><h4>Get the plan</h4><p>Drop your email &amp; WhatsApp. Day 1 arrives instantly.</p></div>
+      <div class="step reveal"><h4>Do 10 minutes</h4><p>Follow that day’s simple ritual — together or solo to start.</p></div>
+      <div class="step reveal"><h4>Feel the shift</h4><p>Small moments add up. By day 7, you’ll feel the difference.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section class="block reveal">
+  <div class="proof">
+    <span class="script">Remember…</span>
+    <blockquote>“Great relationships don’t just happen. They’re built daily — with love, respect, and trust.”</blockquote>
+    <p style="opacity:.9">Stronger Connection · Deeper Love · Happier You</p>
+    <div class="stats">
+      <div class="stat"><div class="n">10 min</div><div class="l">a day</div></div>
+      <div class="stat"><div class="n">7 days</div><div class="l">to reconnect</div></div>
+      <div class="stat"><div class="n">₹0</div><div class="l">to start</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow reveal">Real couples, real change</p>
+    <h2 class="title reveal">Love, rebuilt 10 minutes at a time</h2>
+    <p class="center-sub reveal">Couples across India are feeling close again — here's what they say.</p>
+
+    <div class="tcarousel reveal">
+      <div class="ttrack" id="ttrack">
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-1.jpg" alt="Aarti &amp; Rohan" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“We were living like flatmates for two years. Within three weeks of the daily rituals, we were actually talking — and laughing — again.”</blockquote>
+            <div class="who"><div class="av">A</div><div class="nm"><b>Aarti &amp; Rohan</b><span>Pune</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-2.jpg" alt="Meghna &amp; Sameer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“I was sceptical that 10 minutes could matter. It does. My husband started it solo and I got pulled right in.”</blockquote>
+            <div class="who"><div class="av">M</div><div class="nm"><b>Meghna &amp; Sameer</b><span>Mumbai</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-3.jpg" alt="Vikram &amp; Neha" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“No therapy, no awkward 'big talks' — just small daily moments. It honestly saved our marriage.”</blockquote>
+            <div class="who"><div class="av">V</div><div class="nm"><b>Vikram &amp; Neha</b><span>Bengaluru</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-4.jpg" alt="Priya &amp; Arjun" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“The conversation cards alone were worth it. We finally talk about more than chores and the kids.”</blockquote>
+            <div class="who"><div class="av">P</div><div class="nm"><b>Priya &amp; Arjun</b><span>Delhi</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-5.jpg" alt="Sneha &amp; Karthik" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“After 12 years of marriage, I'd forgotten what butterflies felt like. This brought them back.”</blockquote>
+            <div class="who"><div class="av">S</div><div class="nm"><b>Sneha &amp; Karthik</b><span>Chennai</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-6.jpg" alt="Ritu &amp; Amit" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“We almost separated last year. The daily ritual gave us a reason to reconnect every single night.”</blockquote>
+            <div class="who"><div class="av">R</div><div class="nm"><b>Ritu &amp; Amit</b><span>Jaipur</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-7.jpg" alt="Fatima &amp; Imran" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“Simple, warm, and doable even with two kids and crazy work hours. Exactly what we needed.”</blockquote>
+            <div class="who"><div class="av">F</div><div class="nm"><b>Fatima &amp; Imran</b><span>Hyderabad</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-8.jpg" alt="Anjali &amp; Dev" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“The '3 words' audio stopped a fight in its tracks. My wife couldn't believe the change in me.”</blockquote>
+            <div class="who"><div class="av">D</div><div class="nm"><b>Anjali &amp; Dev</b><span>Kolkata</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-9.jpg" alt="Pooja &amp; Nikhil" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“We did the 7 days, then bought the full kit. Best ₹499 we've ever spent on our relationship.”</blockquote>
+            <div class="who"><div class="av">P</div><div class="nm"><b>Pooja &amp; Nikhil</b><span>Ahmedabad</span></div></div></div>
+        </div></div>
+
+        <div class="tslide"><div class="tcard">
+          <div class="photo"><img src="assets/couple-10.jpg" alt="Kavya &amp; Manish" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ph" style="display:none">💑</span></div>
+          <div class="inner"><div class="stars">★★★★★</div>
+            <blockquote>“I gifted this to my husband as a joke. Three weeks later, we're closer than we were as newlyweds.”</blockquote>
+            <div class="who"><div class="av">K</div><div class="nm"><b>Kavya &amp; Manish</b><span>Lucknow</span></div></div></div>
+        </div></div>
+
+      </div>
+      <div class="tnav">
+        <button class="tarrow" id="tprev" aria-label="Previous">‹</button>
+        <div class="tdots" id="tdots"></div>
+        <button class="tarrow" id="tnext" aria-label="Next">›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="block final">
+  <div class="wrap">
+    <p class="eyebrow reveal">Start tonight</p>
+    <h2 class="title reveal">It takes just 10 minutes</h2>
+    <p class="center-sub reveal">Your first ritual lands in your inbox the moment you sign up. Small moment, big difference.</p>
+    <div class="form-card reveal">
+      <h3>Send Me the Free 7-Day Reconnect</h3>
+      <p class="sm">Free forever. Delivered on email + WhatsApp.</p>
+      <form onsubmit="event.preventDefault();this.style.display='none';this.nextElementSibling.style.display='block';">
+        <input type="text" placeholder="First name" required>
+        <input type="email" placeholder="Your best email" required>
+        <input type="tel" placeholder="WhatsApp number (+91)" required>
+        <button class="btn" type="submit">Send Me the Free Plan →</button>
+        <a class="btn wa" href="https://wa.me/919867245041?text=Hi%2C%20I%27d%20like%20the%20free%207-Day%20Reconnect%20guide.%20Please%20send%20it%20on%20WhatsApp." target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Get it instantly on WhatsApp</a>
+      </form>
+      <div style="display:none;text-align:center;padding:10px 0">
+        <div style="font-size:40px">💌</div>
+        <p style="color:var(--red);font-family:'Playfair Display';font-size:19px">On its way — check your inbox &amp; WhatsApp!</p>
+      </div>
+      <p class="trust">🔒 100% free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LATEST BLOG -->
+<section class="block blogstrip">
+  <div class="wrap">
+    <div class="bhead reveal">
+      <h2>From the <span class="script">Journal</span></h2>
+      <a href="Blog.html">View all articles →</a>
+    </div>
+    <div class="bgrid">
+      <a class="bpost reveal" href="Blog.html">
+        <div class="img">🛋️</div>
+        <div class="body"><span class="cat">Connection</span>
+          <h3>5 Signs You've Become Roommates (and How to Reverse It)</h3>
+          <p class="meta">6 min read</p></div>
+      </a>
+      <a class="bpost reveal" href="Blog.html">
+        <div class="img">🔥</div>
+        <div class="body"><span class="cat">Intimacy</span>
+          <h3>Why Date Night Isn't Fixing Your Marriage</h3>
+          <p class="meta">5 min read</p></div>
+      </a>
+      <a class="bpost reveal" href="Blog.html">
+        <div class="img">💬</div>
+        <div class="body"><span class="cat">Communication</span>
+          <h3>The 3 Words That Disarm Any Argument</h3>
+          <p class="meta">4 min read</p></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- MOBILE STICKY ACTION BAR -->
+<div class="mobilebar" id="mobilebar">
+  <a class="mb-primary" href="#signup">Get Free Plan</a>
+  <a class="mb-wa" href="https://wa.me/919867245041?text=Hi%2C%20I%27d%20like%20the%20free%207-Day%20Reconnect%20guide.%20Please%20send%20it%20on%20WhatsApp." target="_blank" rel="noopener">💬 WhatsApp</a>
+</div>
+
+<footer>
+  <span class="script">Melting Hearts</span>
+  <p>Relationship &amp; Intimacy Coaching · India · hello@meltinghearts.in</p>
+</footer>
+
+<script>
+  /* floating hearts */
+  const hc=document.getElementById('hearts');
+  for(let i=0;i<10;i++){const s=document.createElement('span');s.textContent='♥';
+    s.style.left=Math.random()*100+'vw';s.style.fontSize=(12+Math.random()*22)+'px';
+    s.style.animationDuration=(9+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*12)+'s';hc.appendChild(s);}
+
+  /* 3D tilt on hero card */
+  const tilt=document.getElementById('tilt');
+  if(tilt){const sc=tilt.parentElement;
+    sc.addEventListener('mousemove',e=>{const r=sc.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      tilt.style.transform=`rotateY(${x*12}deg) rotateX(${-y*12}deg)`;});
+    sc.addEventListener('mouseleave',()=>tilt.style.transform='rotateY(0) rotateX(0)');}
+
+  /* 3D tilt on feature cards */
+  document.querySelectorAll('.feat.tilt').forEach(c=>{
+    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      c.style.transform=`perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`;});
+    c.addEventListener('mouseleave',()=>c.style.transform='none');});
+
+  /* reveal on scroll */
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)en.target.classList.add('in');}),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* hamburger menu */
+  (function(){
+    const hamb=document.getElementById('hamb'),navl=document.getElementById('navlinks');
+    if(!hamb)return;
+    hamb.addEventListener('click',()=>{hamb.classList.toggle('active');navl.classList.toggle('open');});
+    navl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{hamb.classList.remove('active');navl.classList.remove('open');}));
+  })();
+
+  /* hide the sticky mobile bar while the signup form is on screen (avoids redundant CTAs) */
+  (function(){
+    const bar=document.getElementById('mobilebar'),sign=document.getElementById('signup');
+    if(!bar||!sign)return;
+    new IntersectionObserver(es=>es.forEach(e=>bar.classList.toggle('hide',e.isIntersecting)),{threshold:.35}).observe(sign);
+  })();
+
+  /* testimonials carousel (3-up, responsive, paged) */
+  (function(){
+    const track=document.getElementById('ttrack');
+    if(!track)return;
+    const total=track.children.length;
+    const dots=document.getElementById('tdots');
+    let page=0,perView=3,pages=1,timer;
+
+    function calcPerView(){return window.innerWidth<=560?1:(window.innerWidth<=880?2:3);}
+    function buildDots(){
+      dots.innerHTML='';
+      for(let d=0;d<pages;d++){const b=document.createElement('button');
+        b.className='tdot'+(d===page?' on':'');
+        b.addEventListener('click',()=>{page=d;render();reset();});
+        dots.appendChild(b);}
+    }
+    function render(){
+      const slideW=100/perView;            // each slide width in %
+      const maxStart=total-perView;         // last valid starting slide index
+      let start=Math.min(page*perView,maxStart);
+      track.style.transform=`translateX(-${start*slideW}%)`;
+      [...dots.children].forEach((x,n)=>x.classList.toggle('on',n===page));
+    }
+    function setup(){
+      perView=calcPerView();
+      pages=Math.ceil(total/perView);
+      if(page>=pages)page=pages-1;
+      buildDots();render();
+    }
+    function go(n){page=(n+pages)%pages;render();}
+    document.getElementById('tnext').addEventListener('click',()=>{go(page+1);reset();});
+    document.getElementById('tprev').addEventListener('click',()=>{go(page-1);reset();});
+    function reset(){clearInterval(timer);timer=setInterval(()=>go(page+1),5000);}
+    let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(setup,200);});
+    setup();reset();
+  })();
+</script>
+</body>
+</html>
